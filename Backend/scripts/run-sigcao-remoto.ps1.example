@@ -1,0 +1,15 @@
+# Copia este archivo a `run-sigcao-remoto.ps1` (misma carpeta) y edita la contraseña.
+# Los archivos `run-sigcao-remoto.ps1` y `cargar-env-remoto.ps1` están en .gitignore para no subir secretos.
+
+$env:DB_HOST = "oversrox.duckdns.org"
+$env:DB_PORT = "3306"
+$env:DB_NAME = "SIGCAO"
+$env:DB_USER = "rox_test159"
+# Obligatorio: pon tu contraseña real solo en tu copia local (no en el repo).
+$env:MYSQL_PASSWORD = "<PON_AQUI_TU_CONTRASENA>"
+$env:DB_USE_SSL = "false"
+$env:DB_TIMEZONE = "UTC"
+
+Write-Host "Variables cargadas. Arrancando backend..." -ForegroundColor Cyan
+Set-Location (Join-Path $PSScriptRoot "..")
+mvn spring-boot:run

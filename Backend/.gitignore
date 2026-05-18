@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secretos locales (no subir) ###
+scripts/run-sigcao-remoto.ps1
+scripts/cargar-env-remoto.ps1

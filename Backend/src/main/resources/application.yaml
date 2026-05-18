@@ -1,14 +1,32 @@
 spring:
   application:
-    name: demo
+    name: sigcao-backend
 
   datasource:
-    url: jdbc:mysql://localhost:3306/SIGCAO
-    username: root
-    password: Leo000426
+    # (ver docs/CONEXION-REMOTA-MYSQL.md)
+    url: jdbc:mysql://${DB_HOST:oversrox.duckdns.org}:${DB_PORT:3306}/${DB_NAME:SIGCAO}?useSSL=${DB_USE_SSL:false}&allowPublicKeyRetrieval=true&serverTimezone=${DB_TIMEZONE:UTC}
+    username: ${DB_USER:rox_test159}
+    password: ${MYSQL_PASSWORD:Rox_test159$}
     driver-class-name: com.mysql.cj.jdbc.Driver
+
   jpa:
     hibernate:
       ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
     show-sql: true
     database-platform: org.hibernate.dialect.MySQLDialect
+
+sigcao:
+  jwt:
+    secret: ${JWT_SECRET:SuperSecretKeyForJwt1234567890123456789012345678}
+    expiration-hours: 8
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+server:
+  port: 8080
