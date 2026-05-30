@@ -5,14 +5,18 @@ import upiicsa.dev.loginservice.config.RolCorrespondencia;
 import upiicsa.dev.loginservice.dto.LoginAttemptResult;
 import upiicsa.dev.loginservice.dto.LoginCommand;
 import upiicsa.dev.loginservice.dto.LoginResponseDto;
+import upiicsa.dev.loginservice.dto.LogoutResponseDto;
+import upiicsa.dev.loginservice.dto.TokenValidationDto;
 import upiicsa.dev.loginservice.entity.CatEstatus;
 import upiicsa.dev.loginservice.entity.CatRoles;
 import upiicsa.dev.loginservice.entity.Credenciales;
+import upiicsa.dev.loginservice.entity.EstadoUsuario;
 import upiicsa.dev.loginservice.entity.PerfilLaboral;
 import upiicsa.dev.loginservice.entity.Sujeto;
 import upiicsa.dev.loginservice.repository.CatEstatusRepository;
 import upiicsa.dev.loginservice.repository.CatRolesRepository;
 import upiicsa.dev.loginservice.repository.CredencialesRepository;
+import upiicsa.dev.loginservice.repository.EstadoUsuarioRepository;
 import upiicsa.dev.loginservice.repository.PerfilLaboralRepository;
 import upiicsa.dev.loginservice.repository.SujetoRepository;
 import upiicsa.dev.loginservice.service.AuthService;
@@ -21,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -32,6 +37,7 @@ public class AuthServiceImpl implements AuthService {
 	private final PerfilLaboralRepository perfilLaboralRepository;
 	private final CatRolesRepository catRolesRepository;
 	private final CatEstatusRepository catEstatusRepository;
+	private final EstadoUsuarioRepository estadoUsuarioRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtTokenProvider jwtTokenProvider;
 
@@ -122,6 +128,9 @@ public class AuthServiceImpl implements AuthService {
 				rolApp,
 				nombreCompleto);
 
+		// Actualizar Estado_Usuario = DISPONIBLE
+		updateEstadoUsuario(idSujeto, "DISPONIBLE");
+
 		long expSeconds = jwtTokenProvider.getExpirationMs() / 1000;
 		LoginResponseDto.UsuarioSesionDto usuarioDto = new LoginResponseDto.UsuarioSesionDto(
 				idSujeto,
@@ -162,5 +171,74 @@ public class AuthServiceImpl implements AuthService {
 		}
 		String r = b.toString().trim();
 		return r.isEmpty() ? "Usuario" : r;
+	}
+
+	/**
+	 * Actualiza o crea el Estado_Usuario para un sujeto.
+	 */
+	private void updateEstadoUsuario(Integer idSujeto, String estado) {
+		Optional<EstadoUsuario> estadoOpt = estadoUsuarioRepository.findByIdSujeto(idSujeto);
+		if (estadoOpt.isPresent()) {
+			EstadoUsuario estado_user = estadoOpt.get();
+			estado_user.setEstado(estado);
+			estado_user.setFechaActualizacion(LocalDateTime.now());
+			estadoUsuarioRepository.save(estado_user);
+		} else {
+			EstadoUsuario nuevoEstado = new EstadoUsuario(idSujeto, estado);
+			estadoUsuarioRepository.save(nuevoEstado);
+		}
+	}
+
+	/**
+	 * Realiza logout de un usuario: actualiza Estado_Usuario = "DISPONIBLE"
+	 */
+	public LogoutResponseDto logout(Integer idSujeto) {
+		if (idSujeto == null) {
+			return LogoutResponseDto.error("ID de sujeto es requerido");
+		}
+
+		Optional<Sujeto> sujetoOpt = sujetoRepository.findById(idSujeto);
+		if (sujetoOpt.isEmpty()) {
+			return LogoutResponseDto.error("Usuario no encontrado");
+		}
+
+		// Actualizar Estado_Usuario = DISPONIBLE
+		updateEstadoUsuario(idSujeto, "DISPONIBLE");
+
+		return LogoutResponseDto.success(idSujeto);
+	}
+
+	/**
+	 * Valida un token JWT y retorna información del usuario.
+	 * Utilizado por LIMBO Service y otros servicios para verificar credibilidad de tokens.
+	 */
+	public TokenValidationDto validateToken(String token) {
+		if (token == null || token.isBlank()) {
+			return TokenValidationDto.invalid("Token vacío");
+		}
+
+		// Validar que el token sea válido
+		if (!jwtTokenProvider.validateToken(token)) {
+			return TokenValidationDto.invalid("Token inválido o expirado");
+		}
+
+		// Extraer información del token
+		Integer idSujeto = jwtTokenProvider.getIdSujetoFromToken(token);
+		if (idSujeto == null) {
+			return TokenValidationDto.invalid("No se pudo extraer el ID del usuario del token");
+		}
+
+		String nombreRol = jwtTokenProvider.getNombreRolFromToken(token);
+		String rolApp = jwtTokenProvider.getRolAppFromToken(token);
+
+		// Obtener Estado_Usuario actual
+		Optional<EstadoUsuario> estadoOpt = estadoUsuarioRepository.findByIdSujeto(idSujeto);
+		String estado = estadoOpt.map(EstadoUsuario::getEstado).orElse("DESCONOCIDO");
+
+		// Obtener ID de sucursal del perfil laboral
+		Optional<PerfilLaboral> perfilOpt = perfilLaboralRepository.findByIdSujeto(idSujeto);
+		Integer idSucursal = perfilOpt.map(PerfilLaboral::getIdSucursal).orElse(null);
+
+		return TokenValidationDto.valid(idSujeto, nombreRol, rolApp, estado, idSucursal);
 	}
 }

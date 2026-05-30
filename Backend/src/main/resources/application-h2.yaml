@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: Servicio Asesor de Ventas
+  
+  datasource:
+    url: jdbc:h2:mem:sigcao_h2
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:data-h2.sql
+
+sigcao:
+  jwt:
+    secret: ${JWT_SECRET:SuperSecretKeyForJwt1234567890123456789012345678}
+    expiration-hours: 8
+
+server:
+  port: 8081
+  servlet:
+    context-path: /api/limbo
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    upiicsa.dev: DEBUG

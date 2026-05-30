@@ -4,10 +4,13 @@ upiicsa\dev\loginservice\repository\CredencialesRepository.class
 upiicsa\dev\loginservice\controller\AuthController.class
 upiicsa\dev\loginservice\dto\LoginErrorDto.class
 upiicsa\dev\loginservice\dto\LoginCommand.class
+upiicsa\dev\loginservice\dto\LogoutResponseDto.class
 upiicsa\dev\loginservice\service\impl\AuthServiceImpl.class
+upiicsa\dev\loginservice\entity\EstadoUsuario.class
 upiicsa\dev\loginservice\entity\CatEstatus.class
 upiicsa\dev\loginservice\repository\PerfilLaboralRepository.class
 upiicsa\dev\loginservice\controller\AuthController$LoginResponseDoc.class
+upiicsa\dev\loginservice\dto\TokenValidationDto.class
 upiicsa\dev\loginservice\repository\SujetoRepository.class
 upiicsa\dev\loginservice\controller\ApiInfoController.class
 upiicsa\dev\loginservice\entity\Sujeto.class
@@ -15,10 +18,12 @@ upiicsa\dev\loginservice\entity\Credenciales.class
 upiicsa\dev\loginservice\repository\CatRolesRepository.class
 upiicsa\dev\loginservice\controller\AuthController$LoginHttpRequest.class
 upiicsa\dev\loginservice\config\SecurityConfig.class
+upiicsa\dev\loginservice\repository\EstadoUsuarioRepository.class
 upiicsa\dev\loginservice\LoginServiceApplication.class
 upiicsa\dev\loginservice\config\RolCorrespondencia.class
 upiicsa\dev\loginservice\repository\CatEstatusRepository.class
 upiicsa\dev\loginservice\entity\PerfilLaboral.class
+upiicsa\dev\loginservice\dto\LogoutRequestDto.class
 upiicsa\dev\loginservice\dto\LoginResponseDto$UsuarioSesionDto.class
 upiicsa\dev\loginservice\dto\LoginAttemptResult.class
 upiicsa\dev\loginservice\config\JwtTokenProvider.class
