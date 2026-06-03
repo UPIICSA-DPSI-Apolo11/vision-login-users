@@ -1,0 +1,109 @@
+-- ======================================================
+-- SIGCAO - DIAGRAMA DBML (LOGIN ONLY)
+-- Descripción de tablas esenciales para módulo de autenticación
+-- ======================================================
+
+Project SIGCAO_LOGIN {
+  database_type: "MySQL"
+  note: "Módulo Login - Tablas esenciales para autenticación y gestión de usuarios"
+}
+
+Table Cat_Estatus {
+  ID_Estatus int [pk, increment]
+  Nombre varchar(50) [not null]
+  Modulo varchar(50) [note: 'Sujetos|Sucursales|Productos|Ventas|Ordenes']
+  Creado_Por varchar(100)
+  Fecha_Creacion timestamp [default: `CURRENT_TIMESTAMP`]
+  Modificado_Por varchar(100)
+  Fecha_Modificacion timestamp
+}
+
+Table Cat_Roles {
+  ID_Rol int [pk, increment]
+  Nombre_Rol varchar(50) [not null, unique]
+  Descripcion text
+  Creado_Por varchar(100)
+  Fecha_Creacion timestamp [default: `CURRENT_TIMESTAMP`]
+  Modificado_Por varchar(100)
+  Fecha_Modificacion timestamp
+}
+
+Table Cat_Sucursales {
+  ID_Sucursal int [pk, increment]
+  Nombre_Sucursal varchar(100) [not null]
+  Direccion text
+  Telefono varchar(20)
+  ID_Estatus int
+  Creado_Por varchar(100)
+  Fecha_Creacion timestamp [default: `CURRENT_TIMESTAMP`]
+  Modificado_Por varchar(100)
+  Fecha_Modificacion timestamp
+}
+
+Table Sujeto {
+  ID_Sujeto int [pk, increment]
+  Nombre varchar(100) [not null]
+  Apellido_Paterno varchar(100) [not null]
+  Apellido_Materno varchar(100)
+  CURP varchar(18) [unique]
+  Fecha_Nacimiento date
+  Genero char(1) [note: 'M, F, X']
+  ID_Estatus int
+  Creado_Por varchar(100)
+  Fecha_Creacion timestamp [default: `CURRENT_TIMESTAMP`]
+  Modificado_Por varchar(100)
+  Fecha_Modificacion timestamp
+}
+
+Table Perfil_Laboral {
+  ID_Perfil int [pk, increment]
+  ID_Sujeto int [unique]
+  Matricula varchar(20) [unique]
+  ID_Rol int
+  ID_Sucursal int
+  Fecha_Ingreso date
+  Creado_Por varchar(100)
+  Fecha_Creacion timestamp [default: `CURRENT_TIMESTAMP`]
+  Modificado_Por varchar(100)
+  Fecha_Modificacion timestamp
+}
+
+Table Credenciales {
+  ID_Credencial int [pk, increment]
+  ID_Sujeto int [unique]
+  Username varchar(50) [not null, unique]
+  Password_Hash text [not null]
+  Salt varchar(100) [not null]
+  Creado_Por varchar(100)
+  Fecha_Creacion timestamp [default: `CURRENT_TIMESTAMP`]
+  Modificado_Por varchar(100)
+  Fecha_Modificacion timestamp
+}
+
+Table Contacto {
+  ID_Contacto int [pk, increment]
+  ID_Sujeto int
+  Correo varchar(150)
+  Telefono_Celular varchar(20)
+  Creado_Por varchar(100)
+  Fecha_Creacion timestamp [default: `CURRENT_TIMESTAMP`]
+  Modificado_Por varchar(100)
+  Fecha_Modificacion timestamp
+}
+
+Table Estado_Usuario {
+  ID_Estado_Usuario int [pk, increment]
+  ID_Sujeto int [not null]
+  Estado varchar(20) [not null, default: 'DISPONIBLE']
+  Fecha_Actualizacion datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+// Relaciones
+Ref: Cat_Sucursales.ID_Estatus > Cat_Estatus.ID_Estatus
+Ref: Sujeto.ID_Estatus > Cat_Estatus.ID_Estatus
+Ref: Perfil_Laboral.ID_Sujeto > Sujeto.ID_Sujeto
+Ref: Perfil_Laboral.ID_Rol > Cat_Roles.ID_Rol
+Ref: Perfil_Laboral.ID_Sucursal > Cat_Sucursales.ID_Sucursal
+Ref: Credenciales.ID_Sujeto > Sujeto.ID_Sujeto
+Ref: Contacto.ID_Sujeto > Sujeto.ID_Sujeto
+Ref: Estado_Usuario.ID_Sujeto > Sujeto.ID_Sujeto
