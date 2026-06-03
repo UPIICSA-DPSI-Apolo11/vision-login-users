@@ -1,7 +1,11 @@
 package upiicsa.dev.loginservice.controller;
 
 import upiicsa.dev.loginservice.dto.LoginCommand;
+import upiicsa.dev.loginservice.dto.LogoutRequestDto;
+import upiicsa.dev.loginservice.dto.LogoutResponseDto;
+import upiicsa.dev.loginservice.dto.TokenValidationDto;
 import upiicsa.dev.loginservice.service.AuthService;
+import upiicsa.dev.loginservice.service.impl.AuthServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -9,10 +13,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
 	private final AuthService authService;
+	private final AuthServiceImpl authServiceImpl;
 
 	@PostMapping("/login")
 	@Operation(summary = "Iniciar sesión", description = "Valida usuario, contraseña y que el rol seleccionado coincida con Cat_Roles vía Perfil_Laboral.")
@@ -36,6 +38,43 @@ public class AuthController {
 			return ResponseEntity.ok(result.getResponse());
 		}
 		return ResponseEntity.status(result.getHttpStatus()).body(result.getError());
+	}
+
+	@PostMapping("/logout")
+	@Operation(summary = "Cerrar sesión", description = "Marca el usuario como DISPONIBLE en Estado_Usuario.")
+	@ApiResponse(responseCode = "200", description = "Sesión cerrada")
+	@ApiResponse(responseCode = "400", description = "Solicitud inválida")
+	public ResponseEntity<?> logout(@RequestBody LogoutRequestDto request) {
+		LogoutResponseDto response = authServiceImpl.logout(request.idSujeto());
+		if (response.success()) {
+			return ResponseEntity.ok(response);
+		}
+		return ResponseEntity.badRequest().body(response);
+	}
+
+	@PostMapping("/validate")
+	@Operation(summary = "Validar token JWT", description = "Valida un token JWT y retorna información del usuario y su estado. Usado por LIMBO para verificar tokens.")
+	@ApiResponse(responseCode = "200", description = "Token válido",
+			content = @Content(schema = @Schema(implementation = TokenValidationDto.class)))
+	@ApiResponse(responseCode = "400", description = "Token inválido o expirado")
+	public ResponseEntity<?> validateToken(@RequestParam String token) {
+		TokenValidationDto response = authServiceImpl.validateToken(token);
+		if (response.valid()) {
+			return ResponseEntity.ok(response);
+		}
+		return ResponseEntity.badRequest().body(response);
+	}
+
+	@GetMapping("/validate")
+	@Operation(summary = "Validar token JWT (GET)", description = "Valida un token JWT vía parámetro de query. Usado por LIMBO para verificar tokens.")
+	@ApiResponse(responseCode = "200", description = "Token válido")
+	@ApiResponse(responseCode = "400", description = "Token inválido o expirado")
+	public ResponseEntity<?> validateTokenGet(@RequestParam String token) {
+		TokenValidationDto response = authServiceImpl.validateToken(token);
+		if (response.valid()) {
+			return ResponseEntity.ok(response);
+		}
+		return ResponseEntity.badRequest().body(response);
 	}
 
 	@Schema(name = "LoginRequest", description = "Credenciales y rol de la interfaz (debe existir en Perfil_Laboral).")

@@ -11,11 +11,12 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-    show-sql: true
+    show-sql: false
     database-platform: org.hibernate.dialect.MySQLDialect
+    defer-datasource-initialization: true
 
 sigcao:
   jwt:
@@ -29,4 +30,4 @@ springdoc:
     operations-sorter: alpha
 
 server:
-  port: 8080
+  port: 8090

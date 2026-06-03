@@ -151,6 +151,10 @@ CREATE TABLE Examen (
   Tipo_Examen VARCHAR(50),
   Fecha DATETIME NOT NULL,
   Resultados JSON NOT NULL,
+<<<<<<< HEAD
+=======
+  Especificaciones_Lentes JSON COMMENT 'Datos técnicos requeridos para fabricación de lentes',
+>>>>>>> 3eafcf0db3daa6b54f5d948aac2322cbe378e2ee
   Creado_Por VARCHAR(100),
   Fecha_Creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   Modificado_Por VARCHAR(100),
@@ -161,6 +165,7 @@ CREATE TABLE Examen (
   FOREIGN KEY (ID_Asignacion) REFERENCES Asignacion_Paciente(ID_Asignacion)
 );
 
+<<<<<<< HEAD
 -- ======================================================
 -- MÓDULO 6: SOLICITUD DE FABRICACIÓN
 -- ======================================================
@@ -181,6 +186,9 @@ CREATE TABLE Solicitud_Fabricacion (
   FOREIGN KEY (ID_Asignacion) REFERENCES Asignacion_Paciente(ID_Asignacion),
   FOREIGN KEY (ID_Optometrista) REFERENCES Sujeto(ID_Sujeto)
 );
+=======
+
+>>>>>>> 3eafcf0db3daa6b54f5d948aac2322cbe378e2ee
 
 -- ======================================================
 -- MÓDULO 7: INVENTARIO Y PRODUCTOS
@@ -326,7 +334,17 @@ CREATE INDEX idx_estado_usuario ON Estado_Usuario(ID_Sujeto, Estado);
 
 -- ======================================================
 -- SCRIPT COMPLETADO
+<<<<<<< HEAD
 -- Total: 20 Tablas
 -- Sin procedimientos, eventos ni tabla Lista_Espera
 -- Estructura lista para SIGCAO
 -- ======================================================
+=======
+-- Total: 19 Tablas
+-- Sin procedimientos, eventos ni tabla Lista_Espera
+-- Estructura lista para SIGCAO
+-- CAMBIOS: Eliminada Solicitud_Fabricacion, Especificaciones_Lentes agregada a Examen
+-- ======================================================
+-- ÍNDICES ADICIONALES
+-- CREATE INDEX idx_examen_especificaciones ON Examen(ID_Asignacion);
+>>>>>>> 3eafcf0db3daa6b54f5d948aac2322cbe378e2ee
