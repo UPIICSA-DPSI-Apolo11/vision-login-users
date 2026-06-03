@@ -35,7 +35,7 @@ sigcao:
     expiration-hours: 8
 
 server:
-  port: 8081
+  port: 8004
   servlet:
     context-path: /api/limbo
 
