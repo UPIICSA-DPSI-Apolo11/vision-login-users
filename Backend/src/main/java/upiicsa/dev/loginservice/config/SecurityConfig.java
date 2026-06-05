@@ -54,7 +54,8 @@ public class SecurityConfig {
 		configuration.setAllowedOriginPatterns(Arrays.asList(
 			"http://localhost:*",
 			"http://127.0.0.1:*",
-			"http://*.duckdns.org:*"
+			"http://*.duckdns.org:*",
+			"https://thankful-mushroom-09094171e.7.azurestaticapps.net"
 		));
 		configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
 		configuration.setAllowedHeaders(Arrays.asList("*"));
